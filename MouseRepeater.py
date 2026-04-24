@@ -1,5 +1,6 @@
 import os
 import json
+import msvcrt
 import pyautogui
 import keyboard
 import time
@@ -52,18 +53,18 @@ def navigate_menu(title, items, subtitle="Flechas = navegar  |  Enter = seleccio
 
     draw()
     while True:
-        ev = keyboard.read_event(suppress=False)
-        if ev.event_type != keyboard.KEY_DOWN:
-            continue
-        if ev.name == 'up':
-            selected = (selected - 1) % len(items)
-            draw()
-        elif ev.name == 'down':
-            selected = (selected + 1) % len(items)
-            draw()
-        elif ev.name == 'enter':
+        ch = msvcrt.getwch()
+        if ch in ('\x00', '\xe0'):   # prefijo de tecla especial (flechas, F-keys)
+            ch2 = msvcrt.getwch()
+            if ch2 == 'H':           # flecha arriba
+                selected = (selected - 1) % len(items)
+                draw()
+            elif ch2 == 'P':         # flecha abajo
+                selected = (selected + 1) % len(items)
+                draw()
+        elif ch == '\r':             # Enter
             return selected
-        elif ev.name == 'esc':
+        elif ch == '\x1b':           # ESC
             return -1
 
 
@@ -262,7 +263,7 @@ def option_3_records():
         header("Records")
         print("\n  No hay records guardados.\n")
         print("  Presiona cualquier tecla para volver...")
-        keyboard.read_event(suppress=False)
+        msvcrt.getwch()
         return
 
     idx = navigate_menu(
